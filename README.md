@@ -7,9 +7,10 @@ The starter content describes **Gather**, a sample reflective mobile app. Treat 
 ## Give this repo to a coding agent
 
 1. Clone this repo and open it with your coding agent.
-2. If you already have a product brief, give it to the agent. If not, ask the agent to interview you using the discovery questions below before it changes product content.
-3. Ask the agent to read this README and `PRODUCT_BRIEF_TEMPLATE.md`, then adapt `src/content/site.ts`, the brand assets and any necessary layout details.
-4. Review the agent's captured product brief and assumptions before it finishes. Connect the waitlist, add legal pages and confirm the launch checklist before deployment.
+2. If you need help creating a product brief, use [`PRODUCT_BRIEF_INTERVIEW_PROMPT.md`](PRODUCT_BRIEF_INTERVIEW_PROMPT.md) with ChatGPT, then save the generated brief and give it to your coding agent alongside this repo.
+3. If you do not have a brief and want the coding agent to interview you instead, ask it to use the discovery questions below before changing product content.
+4. Ask the agent to read this README and [`PRODUCT_BRIEF_TEMPLATE.md`](PRODUCT_BRIEF_TEMPLATE.md), then adapt `src/content/site.ts`, the brand assets and any necessary layout details.
+5. Review the agent's captured product brief and assumptions before it finishes. Connect the waitlist, add legal pages and confirm the launch checklist before deployment.
 
 ### If you do not have a product brief yet
 
