@@ -1,0 +1,25 @@
+"use client";
+import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { site } from "@/content/site";
+
+type Payload = Record<string, string>;
+const copy = site.waitlist;
+const sources = copy.sourceOptions;
+async function submit(payload: Payload) {
+  const endpoint = process.env.NEXT_PUBLIC_WAITLIST_ENDPOINT;
+  if (!endpoint) { console.warn("Waitlist endpoint is not configured. Submission was not sent.", payload); return; }
+  const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+  if (!response.ok) throw new Error("Could not save your details.");
+}
+export function WaitlistForm() {
+  const [step, setStep] = useState<1 | 2 | 3>(1); const [email, setEmail] = useState(""); const [name, setName] = useState(""); const [heardFrom, setHeardFrom] = useState(""); const [other, setOther] = useState(""); const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
+  const firstName = name.trim().split(/\s+/)[0];
+  async function onEmail(event: React.FormEvent<HTMLFormElement>) { event.preventDefault(); setError(""); setBusy(true); try { await submit({ step: "email", email, submittedAt: new Date().toISOString() }); setStep(2); } catch { setError(copy.emailError); } finally { setBusy(false); } }
+  async function onDetails(event: React.FormEvent<HTMLFormElement>) { event.preventDefault(); setError(""); const hasDetails = name.trim() || heardFrom || other.trim(); if (hasDetails) { setBusy(true); try { await submit({ step: "details", email, name: name.trim(), heardFrom, heardFromOther: other.trim(), submittedAt: new Date().toISOString() }); } catch { setError(copy.detailsError); setBusy(false); setStep(3); return; } finally { setBusy(false); } } setStep(3); }
+  return <div className="mx-auto w-full max-w-xl"><AnimatePresence mode="wait"><motion.div key={step} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .35 }}>
+    {step === 1 && <form onSubmit={onEmail} className="flex flex-col gap-2 rounded-[2rem] bg-cream-50 p-2 ring-1 ring-cream-300 shadow-[0_12px_38px_-24px_rgba(161,85,42,.55)] sm:flex-row sm:rounded-full"><label className="sr-only" htmlFor="waitlist-email">Email address</label><input id="waitlist-email" type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={copy.inputPlaceholder} className="min-h-12 min-w-0 flex-1 bg-transparent px-4 text-base outline-none placeholder:text-ink-soft/60 focus-visible:ring-2 focus-visible:ring-clay-500 sm:rounded-full"/><button disabled={busy} className="primary-button px-6">{busy ? copy.saving : copy.button}</button></form>}
+    {step === 2 && <form onSubmit={onDetails} className="rounded-[1.75rem] bg-cream-50 p-6 text-left ring-1 ring-cream-300 sm:p-7"><p className="font-semibold text-forest-600">✓ {copy.successLine}</p><p className="mt-1 text-sm text-ink-soft">{copy.detailsPrompt}</p><label htmlFor="waitlist-name" className="mt-5 block text-sm font-medium">{copy.nameLabel}</label><input id="waitlist-name" autoComplete="name" value={name} onChange={e => setName(e.target.value)} placeholder={copy.namePlaceholder} className="mt-2 min-h-12 w-full rounded-xl bg-cream-100 px-4 text-base outline-none ring-1 ring-cream-300 focus:ring-2 focus:ring-clay-500"/><fieldset className="mt-5"><legend className="text-sm font-medium">{copy.sourcePrompt}</legend><div className="mt-3 flex flex-wrap gap-2">{sources.map(source => <button type="button" key={source} onClick={() => setHeardFrom(heardFrom === source ? "" : source)} className={`min-h-10 rounded-full px-4 text-sm ring-1 ring-cream-300 transition-colors focus-visible:outline-2 focus-visible:outline-clay-600 ${heardFrom === source ? "bg-ink text-cream-50 hover:bg-clay-700" : "bg-cream-50 text-ink"}`}>{source}</button>)}</div></fieldset>{heardFrom === "Other" && <label className="mt-3 block"><span className="sr-only">{copy.otherPlaceholder}</span><input value={other} onChange={e => setOther(e.target.value)} placeholder={copy.otherPlaceholder} className="min-h-12 w-full rounded-xl bg-cream-100 px-4 text-base ring-1 ring-cream-300 focus:ring-2 focus:ring-clay-500"/></label>}{error && <p role="alert" className="mt-3 text-sm text-clay-700">{error}</p>}<div className="mt-6 flex items-center justify-between"><button type="button" onClick={() => setStep(3)} className="min-h-10 px-3 text-sm font-medium text-ink-soft underline">{copy.skip}</button><button disabled={busy} className="primary-button px-7">{busy ? copy.saving : copy.done}</button></div></form>}
+    {step === 3 && <div role="status" className="rounded-2xl bg-cream-50 p-6 ring-1 ring-cream-300"><p className="font-serif text-2xl font-semibold">{copy.thankYou}{firstName ? `, ${firstName}` : ""}.</p><p className="mt-2 text-ink-soft">{copy.thankYouDescription}</p></div>}
+  </motion.div></AnimatePresence>{step === 1 && error && <p role="alert" className="mt-3 text-sm text-clay-700">{error}</p>}</div>;
+}
